@@ -233,6 +233,16 @@ fetch('ideas.json')
       scene.add(gltf.scene);
       // 블렌더 HDRI 강도와 맞추기
       gltf.scene.traverse((o) => {
+        if (o.isMesh && o.material) {
+          // 텍스처 비등방성: 낮은 각도로 보는 바닥이 흐릿하게 번지는 걸 줄인다
+          const maxAniso = renderer.capabilities.getMaxAnisotropy();
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach((m) => {
+            ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'].forEach((k) => {
+              if (m[k]) m[k].anisotropy = maxAniso;
+            });
+          });
+        }
         if (o.isMesh && o.material && 'envMapIntensity' in o.material) {
           o.material.envMapIntensity = cfg.envIntensity;
         }
