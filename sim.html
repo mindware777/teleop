@@ -15,6 +15,7 @@
   main { max-width: 860px; margin: 0 auto; padding: 16px 20px 48px; }
   #stage { position: relative; border: 1px solid #2a2f3a; border-radius: 12px; overflow: hidden; background: #14171d; }
   #stage canvas { display: block; width: 100%; height: 480px; touch-action: none; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8b93a5; font-size: .95rem; pointer-events: none; }
   .toolbar { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
   .toolbar button { padding: 8px 16px; border-radius: 8px; border: 1px solid #3a4152; background: #1c212b; color: #e8eaf0; cursor: pointer; font-weight: 600; }
   .toolbar button:hover { background: #262c38; }
@@ -28,7 +29,10 @@
   #error { color: #ffb4b4; }
 </style>
 <script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
 </script>
 </head>
 <body>
@@ -38,8 +42,8 @@
 </header>
 <main>
   <img id="renderImg" alt="블렌더 실사 렌더" style="display:none;width:100%;border-radius:12px;border:1px solid #2a2f3a;">
-  <p class="hint" style="margin-top:16px;">아래는 구조를 보여주는 인터랙티브 스케치예요.</p>
-  <div id="stage"></div>
+  <p class="hint" style="margin-top:16px;">아래는 블렌더 장면 그대로를 3D로 돌려볼 수 있는 뷰어예요. 렌더 이미지와 같은 모델, 같은 재질, 같은 조명이에요.</p>
+  <div id="stage"><div id="loading">3D 모델 로딩 중…</div></div>
   <div class="toolbar">
     <button id="playBtn">일시정지</button>
     <button id="resetBtn">시점 초기화</button>
@@ -51,435 +55,161 @@
 </main>
 <script type="module">
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+// 블렌더 장면을 glTF로 내보낸 파일 + 같은 HDRI 조명.
+// 카메라 위치는 블렌더 장면의 카메라와 같아요 (Blender Z-up → Three Y-up 변환 적용).
+const MODELS = {
+  foundry: {
+    glb: 'models/foundry.glb',
+    env: 'models/env/industrial_workshop_foundry_1k.exr',
+    envIntensity: 0.55,
+    cam: [6.9, 4.1, -7.9], target: [-0.8, 1.5, 0.9], fov: 23,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#ff5500"></span>용광로 2대 — 1500℃ 쇳물, 슬래그를 건져내는 곳</li>
+      <li><span class="swatch" style="background:#2b6cb0"></span>현대로보틱스 산업용 로봇 — 2대를 오가며 슬래그 제거·온도 측정·샘플링</li>
+      <li><span class="swatch" style="background:#777777"></span>건져낸 슬래그</li></ul>`,
+  },
+  kr1: {
+    glb: 'models/kr1.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 1.0,
+    cam: [5.4, 2.1, 4.6], target: [0.8, 0.8, -0.2], fov: 23,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#4a5240"></span>KR1 무인 지상 장비 — 원격조종 UGV</li>
+      <li><span class="swatch" style="background:#2b6cb0"></span>지뢰탐지판 — 지면에 가까이 대고 훑는다</li>
+      <li><span class="swatch" style="background:#cc2222"></span>빨간 고리 — 미탐지 지뢰</li>
+      <li><span class="swatch" style="background:#33cc66"></span>초록 — 탐지 완료</li></ul>`,
+  },
+  nuclear: {
+    glb: 'models/nuclear.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [7.6, 3.6, 6.4], target: [0.2, 1.4, -1.4], fov: 35,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#3a5a78"></span>원격 매니퓰레이터 로봇 — 방사선 구역 안에서만 움직인다</li>
+      <li><span class="swatch" style="background:#d8b400"></span>방사선 경고 구역 — 사람이 들어갈 수 없다</li>
+      <li><span class="swatch" style="background:#2b6cb0"></span>차폐된 안전실의 조종사 — 화면으로 보고 원격 조종한다</li></ul>`,
+  },
+};
 
 const params = new URLSearchParams(location.search);
 const id = params.get('id');
 const stage = document.getElementById('stage');
+const loadingEl = document.getElementById('loading');
 const titleEl = document.getElementById('title');
 const captionEl = document.getElementById('caption');
 const legendEl = document.getElementById('legend');
 const errorEl = document.getElementById('error');
 
-let playing = true;
-let simTime = 0;
-let theta = 0.7, phi = 1.05, radius = 15;
-const target = new THREE.Vector3(0, 1, 0);
-
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(stage.clientWidth, 480);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
 stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x14171d);
-const camera = new THREE.PerspectiveCamera(45, stage.clientWidth / 480, 0.1, 200);
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const dir = new THREE.DirectionalLight(0xffffff, 1.1);
-dir.position.set(6, 10, 6);
-scene.add(dir);
-
-function mat(color, opts = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.25, ...opts });
-}
-function box(w, h, d, color, opts) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
-  m.castShadow = true;
-  return m;
-}
-function cyl(rt, rb, h, color, opts, seg = 24) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(color, opts));
-  m.castShadow = true;
-  return m;
-}
-function floor(color = 0x1a1d24) {
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mat(color, { roughness: 0.95, metalness: 0 }));
-  f.rotation.x = -Math.PI / 2;
-  f.receiveShadow = true;
-  scene.add(f);
-}
-
-// ---------- Foundry: robot shuttles between two furnaces ----------
-function buildFoundry() {
-  floor();
-  const glow = new THREE.PointLight(0xff7722, 30, 9);
-  glow.position.set(-3, 3.2, 0);
-  scene.add(glow);
-  const glow2 = new THREE.PointLight(0xff7722, 30, 9);
-  glow2.position.set(3, 3.2, 0);
-  scene.add(glow2);
-
-  for (const x of [-3, 3]) {
-    const body = cyl(1.25, 1.35, 2.2, 0x4a4f58);
-    body.position.set(x, 1.1, 0);
-    scene.add(body);
-    const mouth = cyl(1.0, 1.0, 0.18, 0x883300, { emissive: 0xff5500, emissiveIntensity: 1.6 });
-    mouth.position.set(x, 2.28, 0);
-    scene.add(mouth);
-  }
-  for (let i = 0; i < 5; i++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0x777777));
-    s.position.set(-3 + (Math.random() - 0.5) * 1.2, 0.16, 1.6 + Math.random() * 0.6);
-    scene.add(s);
-  }
-
-  const robot = new THREE.Group();
-  robot.position.set(0, 0, 3.2);
-  const base = cyl(0.55, 0.7, 0.5, 0x2b6cb0);
-  base.position.y = 0.25;
-  robot.add(base);
-  const turret = new THREE.Group();
-  turret.position.y = 0.5;
-  robot.add(turret);
-  const shoulder = new THREE.Group();
-  shoulder.position.y = 0.35;
-  turret.add(shoulder);
-  const upper = box(0.34, 1.7, 0.34, 0x2b6cb0);
-  upper.position.y = 0.85;
-  shoulder.add(upper);
-  const elbow = new THREE.Group();
-  elbow.position.y = 1.7;
-  shoulder.add(elbow);
-  const fore = box(0.28, 1.5, 0.28, 0x63a4d8);
-  fore.position.y = 0.75;
-  elbow.add(fore);
-  const scoopMat = mat(0x999999, { emissive: 0xff5500, emissiveIntensity: 0 });
-  const scoop = box(0.55, 0.12, 0.7, 0x999999);
-  scoop.material = scoopMat;
-  scoop.position.y = 1.55;
-  elbow.add(scoop);
-  scene.add(robot);
-
-  legendEl.innerHTML = `<h3>장면 요소</h3><ul>
-    <li><span class="swatch" style="background:#ff5500"></span>용광로 2대 — 1500℃ 쇳물, 슬래그를 건져내는 곳</li>
-    <li><span class="swatch" style="background:#2b6cb0"></span>현대로보틱스 산업용 로봇 — 2대를 오가며 슬래그 제거·온도 측정·샘플링</li>
-    <li><span class="swatch" style="background:#777777"></span>건져낸 슬래그</li></ul>`;
-
-  return (t) => {
-    turret.rotation.y = Math.sin(t * 0.45) * 0.85;
-    shoulder.rotation.z = 0.55 + Math.sin(t * 1.1) * 0.28;
-    elbow.rotation.z = -0.9 + Math.sin(t * 1.1 + 0.7) * 0.35;
-    scoopMat.emissiveIntensity = Math.max(0, Math.sin(t * 1.1)) * 1.4;
-  };
-}
-
-// ---------- KR1: UGV sweeps a mine panel over terrain ----------
-function buildKR1() {
-  floor(0x1c2418);
-  const grid = new THREE.GridHelper(20, 20, 0x3a4a33, 0x2a3524);
-  grid.position.y = 0.01;
-  scene.add(grid);
-
-  const mines = [];
-  const mineSpots = [[-4, -2], [-2, 1.5], [-0.5, -1], [1.5, 2], [3, -1.5], [4.5, 1]];
-  for (const [x, z] of mineSpots) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.35, 12), mat(0x222222));
-    cone.position.set(x, 0.18, z);
-    scene.add(cone);
-    const ringMat = mat(0xcc2222, { emissive: 0xcc2222, emissiveIntensity: 0.5 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 8, 24), ringMat);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(x, 0.06, z);
-    scene.add(ring);
-    const flag = cyl(0.03, 0.03, 0.7, 0x33cc66);
-    flag.position.set(x, 0.4, z);
-    flag.visible = false;
-    scene.add(flag);
-    mines.push({ x, z, ringMat, flag, flagged: false });
-  }
-
-  const rover = new THREE.Group();
-  const body = box(1.7, 0.55, 1.0, 0x4a5240);
-  body.position.y = 0.55;
-  rover.add(body);
-  for (const [x, z] of [[-0.6, 0.52], [0.6, 0.52], [-0.6, -0.52], [0.6, -0.52]]) {
-    const w = cyl(0.3, 0.3, 0.22, 0x181818);
-    w.rotation.x = Math.PI / 2;
-    w.position.set(x, 0.3, z);
-    rover.add(w);
-  }
-  const mast = box(0.12, 0.9, 0.12, 0x4a5240);
-  mast.position.set(-0.6, 1.2, 0);
-  rover.add(mast);
-  const cam = box(0.3, 0.18, 0.18, 0x111111);
-  cam.position.set(-0.6, 1.7, 0);
-  rover.add(cam);
-  const shoulder = new THREE.Group();
-  shoulder.position.set(0.7, 0.85, 0);
-  rover.add(shoulder);
-  const upper = box(0.2, 1.0, 0.2, 0x6b7a58);
-  upper.position.y = 0.5;
-  shoulder.add(upper);
-  const elbow = new THREE.Group();
-  elbow.position.y = 1.0;
-  shoulder.add(elbow);
-  const fore = box(0.16, 0.9, 0.16, 0x6b7a58);
-  fore.position.y = 0.45;
-  elbow.add(fore);
-  const panel = box(1.1, 0.06, 0.6, 0x2b6cb0);
-  panel.position.y = 0.95;
-  elbow.add(panel);
-  scene.add(rover);
-
-  legendEl.innerHTML = `<h3>장면 요소</h3><ul>
-    <li><span class="swatch" style="background:#4a5240"></span>KR1 무인 지상 장비 — 원격조종 UGV</li>
-    <li><span class="swatch" style="background:#2b6cb0"></span>지뢰탐지판 — 지면에 가까이 대고 훑는다</li>
-    <li><span class="swatch" style="background:#cc2222"></span>미탐지 지뢰 — 탐지되면 초록색으로 바뀐다</li>
-    <li><span class="swatch" style="background:#33cc66"></span>탐지 완료 표시</li></ul>`;
-
-  return (t) => {
-    rover.position.x = Math.sin(t * 0.35) * 4.2;
-    rover.position.z = Math.sin(t * 0.2) * 1.2;
-    shoulder.rotation.z = 0.9 + Math.sin(t * 0.9) * 0.15;
-    elbow.rotation.z = -1.15 + Math.sin(t * 0.9 + 0.5) * 0.2;
-    panel.rotation.y = Math.sin(t * 1.4) * 0.4;
-    for (const m of mines) {
-      if (!m.flagged && Math.abs(rover.position.x - m.x) < 1.1 && Math.abs(rover.position.z - m.z) < 1.4) {
-        m.flagged = true;
-        m.ringMat.color.set(0x33cc66);
-        m.ringMat.emissive.set(0x33cc66);
-        m.flag.visible = true;
-      }
-    }
-  };
-}
-
-// ---------- Kitchen: two cobots tend a conveyor and an assembly table ----------
-function buildKitchen() {
-  floor();
-  const belt = box(7, 0.25, 1.3, 0x2c2f36);
-  belt.position.set(0, 0.55, 0);
-  scene.add(belt);
-  for (let i = 0; i < 8; i++) {
-    const roller = cyl(0.09, 0.09, 1.3, 0x555555);
-    roller.rotation.x = Math.PI / 2;
-    roller.position.set(-3.2 + i * 0.9, 0.62, 0);
-    scene.add(roller);
-  }
-  const machine = box(1.6, 1.7, 1.6, 0x3a5a78);
-  machine.position.set(4.3, 0.85, 0);
-  scene.add(machine);
-  const machineLabel = box(1.6, 0.25, 1.6, 0x2b6cb0);
-  machineLabel.position.set(4.3, 1.8, 0);
-  scene.add(machineLabel);
-
-  const table = box(2.2, 0.15, 1.4, 0x4a4f58);
-  table.position.set(-3.6, 0.8, -2.2);
-  scene.add(table);
-  for (const [x, z] of [[-4.5, -2.7], [-2.7, -2.7], [-4.5, -1.7], [-2.7, -1.7]]) {
-    const leg = box(0.12, 0.8, 0.12, 0x4a4f58);
-    leg.position.set(x, 0.4, z);
-    scene.add(leg);
-  }
-  const workPanel = box(1.2, 0.08, 0.9, 0xd8c49a);
-  workPanel.position.set(-3.6, 0.92, -2.2);
-  scene.add(workPanel);
-
-  const panels = [];
-  for (let i = 0; i < 3; i++) {
-    const p = box(1.0, 0.08, 0.85, 0xd8c49a);
-    p.position.set(-3 + i * 2.2, 0.72, 0);
-    scene.add(p);
-    panels.push(p);
-  }
-
-  function cobot(color, x, z) {
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    const base = cyl(0.32, 0.4, 0.35, color);
-    base.position.y = 0.18;
-    g.add(base);
-    const shoulder = new THREE.Group();
-    shoulder.position.y = 0.35;
-    g.add(shoulder);
-    const upper = box(0.2, 1.1, 0.2, color);
-    upper.position.y = 0.55;
-    shoulder.add(upper);
-    const elbow = new THREE.Group();
-    elbow.position.y = 1.1;
-    shoulder.add(elbow);
-    const fore = box(0.16, 1.0, 0.16, 0xd8d8d8);
-    fore.position.y = 0.5;
-    elbow.add(fore);
-    const tip = box(0.1, 0.3, 0.1, 0x333333);
-    tip.position.y = 1.05;
-    elbow.add(tip);
-    scene.add(g);
-    return { g, shoulder, elbow, tip };
-  }
-  const c1 = cobot(0xe8823a, 0.4, 1.9);
-  const c2 = cobot(0x3a9e6b, -3.6, -0.6);
-
-  legendEl.innerHTML = `<h3>장면 요소</h3><ul>
-    <li><span class="swatch" style="background:#d8c49a"></span>판재 — 컨베이어를 따라 이동한다</li>
-    <li><span class="swatch" style="background:#e8823a"></span>코봇 1 — 판재를 엣지밴더로 옮긴다</li>
-    <li><span class="swatch" style="background:#3a5a78"></span>엣지밴더</li>
-    <li><span class="swatch" style="background:#3a9e6b"></span>코봇 2 — 조립대에서 나사를 조인다</li></ul>`;
-
-  return (t) => {
-    panels.forEach((p, i) => {
-      p.position.x = ((t * 0.55 + i * 2.3) % 7.5) - 3.4;
-    });
-    c1.g.rotation.y = Math.sin(t * 0.6) * 0.7 - 0.3;
-    c1.shoulder.rotation.z = 0.5 + Math.sin(t * 1.0) * 0.25;
-    c1.elbow.rotation.z = -0.8 + Math.sin(t * 1.0 + 0.6) * 0.3;
-    c2.shoulder.rotation.z = 0.4 + Math.sin(t * 0.8) * 0.15;
-    c2.elbow.rotation.z = -0.7 + Math.sin(t * 0.8 + 0.4) * 0.2;
-    c2.tip.position.y = 1.05 + Math.sin(t * 2.2) * 0.12;
-  };
-}
-
-// ---------- Nuclear: operator in a shielded room drives a robot in the radiation hall ----------
-function buildNuclear() {
-  floor(0x20242a);
-  const hall = box(16, 5, 0.3, 0x2c3038);
-  hall.position.set(0, 2.5, -6);
-  scene.add(hall);
-  const warn = box(2.2, 2.2, 0.1, 0xd8b400);
-  warn.position.set(-4, 2.2, -5.8);
-  scene.add(warn);
-  const warnInner = box(1.4, 1.4, 0.12, 0x181818);
-  warnInner.position.set(-4, 2.2, -5.78);
-  scene.add(warnInner);
-  const pipe = cyl(0.35, 0.35, 12, 0x4a4f58);
-  pipe.rotation.z = Math.PI / 2;
-  pipe.position.set(0, 4.2, -5.2);
-  scene.add(pipe);
-  const glow = new THREE.PointLight(0x66aaff, 20, 10);
-  glow.position.set(2, 3.5, -2);
-  scene.add(glow);
-
-  const robot = new THREE.Group();
-  robot.position.set(1.5, 0, -1.5);
-  const base = cyl(0.6, 0.75, 0.6, 0x3a5a78);
-  base.position.y = 0.3;
-  robot.add(base);
-  const turret = new THREE.Group();
-  turret.position.y = 0.6;
-  robot.add(turret);
-  const shoulder = new THREE.Group();
-  shoulder.position.y = 0.4;
-  turret.add(shoulder);
-  const upper = box(0.36, 1.8, 0.36, 0x3a5a78);
-  upper.position.y = 0.9;
-  shoulder.add(upper);
-  const elbow = new THREE.Group();
-  elbow.position.y = 1.8;
-  shoulder.add(elbow);
-  const fore = box(0.3, 1.6, 0.3, 0x7fa8c9);
-  fore.position.y = 0.8;
-  elbow.add(fore);
-  const grip = box(0.5, 0.25, 0.4, 0x333333);
-  grip.position.y = 1.7;
-  elbow.add(grip);
-  const sample = cyl(0.14, 0.14, 0.7, 0x888888);
-  sample.position.y = 1.35;
-  sample.position.z = 0.1;
-  elbow.add(sample);
-  scene.add(robot);
-
-  const booth = new THREE.Group();
-  booth.position.set(-3.5, 0, 3.5);
-  const desk = box(2.4, 0.12, 1.0, 0x4a4f58);
-  desk.position.y = 0.85;
-  booth.add(desk);
-  for (const [x, z] of [[-4.5, 3.1], [-2.5, 3.1], [-4.5, 3.9], [-2.5, 3.9]]) {
-    const leg = box(0.1, 0.85, 0.1, 0x4a4f58);
-    leg.position.set(x, 0.42, z);
-    booth.add(leg);
-  }
-  const screen = box(1.6, 1.0, 0.08, 0x0a1a2a, { emissive: 0x2277cc, emissiveIntensity: 0.7 });
-  screen.position.set(-3.5, 1.7, 3.3);
-  screen.rotation.x = -0.15;
-  booth.add(screen);
-  const op = new THREE.Group();
-  op.position.set(-3.5, 0, 4.6);
-  const torso = cyl(0.28, 0.34, 0.9, 0x2b6cb0);
-  torso.position.y = 0.75;
-  op.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), mat(0xd8b49a));
-  head.position.y = 1.45;
-  op.add(head);
-  booth.add(op);
-  scene.add(booth);
-
-  legendEl.innerHTML = `<h3>장면 요소</h3><ul>
-    <li><span class="swatch" style="background:#3a5a78"></span>원격 매니퓰레이터 로봇 — 방사선 구역 안에서만 움직인다</li>
-    <li><span class="swatch" style="background:#d8b400"></span>방사선 경고 구역 — 사람이 들어갈 수 없다</li>
-    <li><span class="swatch" style="background:#2b6cb0"></span>차폐된 안전실의 조종사 — 화면으로 보고 원격 조종한다</li></ul>`;
-
-  return (t) => {
-    turret.rotation.y = Math.sin(t * 0.4) * 0.6;
-    shoulder.rotation.z = 0.5 + Math.sin(t * 0.9) * 0.2;
-    elbow.rotation.z = -0.8 + Math.sin(t * 0.9 + 0.5) * 0.25;
-    grip.rotation.y = Math.sin(t * 0.5) * 0.4;
-  };
-}
-
-const builders = { foundry: buildFoundry, kr1: buildKR1, kitchen: buildKitchen, nuclear: buildNuclear };
-
-function updateCamera() {
-  camera.position.set(
-    target.x + radius * Math.sin(phi) * Math.sin(theta),
-    target.y + radius * Math.cos(phi),
-    target.z + radius * Math.sin(phi) * Math.cos(theta)
-  );
-  camera.lookAt(target);
-}
-
-let animate = null;
-fetch('ideas.json')
-  .then(r => r.json())
-  .then(data => {
-    const idea = data.ideas.find(i => i.id === id);
-    if (!idea) { errorEl.textContent = '아이디어를 찾을 수 없어요.'; return; }
-    titleEl.textContent = idea.place;
-    captionEl.textContent = (idea.sim && idea.sim.caption) || '';
-    const renderImg = document.getElementById('renderImg');
-    if (idea.render) { renderImg.src = idea.render; renderImg.style.display = 'block'; }
-    const type = idea.sim ? idea.sim.type : 'foundry';
-    animate = builders[type] ? builders[type]() : builders.foundry();
-    updateCamera();
-  })
-  .catch(() => { errorEl.textContent = '아이디어를 불러오지 못했어요.'; });
-
+let camera = new THREE.PerspectiveCamera(40, stage.clientWidth / 480, 0.1, 200);
+let controls = null;
+let autoRotate = true;
 const clock = new THREE.Clock();
+
+function initControls(cam, target, fov) {
+  cam.fov = fov;
+  cam.aspect = stage.clientWidth / 480;
+  cam.updateProjectionMatrix();
+  controls = new OrbitControls(cam, renderer.domElement);
+  controls.target.set(target[0], target[1], target[2]);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3;
+  controls.maxDistance = 30;
+  controls.autoRotate = autoRotate;
+  controls.autoRotateSpeed = 1.0;
+  controls.update();
+}
+
 function loop() {
   requestAnimationFrame(loop);
-  const dt = clock.getDelta();
-  if (playing && animate) simTime += dt;
-  if (animate) animate(simTime);
-  updateCamera();
+  clock.getDelta();
+  if (controls) controls.update();
   renderer.render(scene, camera);
 }
 loop();
 
 document.getElementById('playBtn').addEventListener('click', (e) => {
-  playing = !playing;
-  e.target.textContent = playing ? '일시정지' : '재생';
+  autoRotate = !autoRotate;
+  if (controls) controls.autoRotate = autoRotate;
+  e.target.textContent = autoRotate ? '일시정지' : '재생';
 });
 document.getElementById('resetBtn').addEventListener('click', () => {
-  theta = 0.7; phi = 1.05; radius = 15;
+  if (controls) { controls.reset(); }
 });
-
-let dragging = false, px = 0, py = 0;
-renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; px = e.clientX; py = e.clientY; });
-window.addEventListener('pointerup', () => { dragging = false; });
-window.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  theta -= (e.clientX - px) * 0.005;
-  phi = Math.min(1.45, Math.max(0.15, phi - (e.clientY - py) * 0.005));
-  px = e.clientX; py = e.clientY;
-});
-renderer.domElement.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  radius = Math.min(30, Math.max(6, radius + e.deltaY * 0.01));
-}, { passive: false });
 
 window.addEventListener('resize', () => {
   renderer.setSize(stage.clientWidth, 480);
   camera.aspect = stage.clientWidth / 480;
   camera.updateProjectionMatrix();
 });
+
+fetch('ideas.json')
+  .then(r => r.json())
+  .then(async (data) => {
+    const idea = data.ideas.find(i => i.id === id);
+    if (!idea) { errorEl.textContent = '아이디어를 찾을 수 없어요.'; loadingEl.remove(); return; }
+    titleEl.textContent = idea.place;
+    captionEl.textContent = (idea.sim && idea.sim.caption) || '';
+    const renderImg = document.getElementById('renderImg');
+    if (idea.render) { renderImg.src = idea.render; renderImg.style.display = 'block'; }
+    const type = idea.sim ? idea.sim.type : 'foundry';
+    const cfg = MODELS[type];
+    if (!cfg) {
+      errorEl.textContent = '이 아이디어의 3D 모델은 아직 없어요. 위 렌더 이미지를 봐주세요.';
+      loadingEl.remove();
+      return;
+    }
+    legendEl.innerHTML = cfg.legend;
+    try {
+      // 같은 HDRI로 조명 (블렌더 렌더와 같은 환경광)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = await new RGBELoader().loadAsync(cfg.env);
+      scene.environment = pmrem.fromEquirectangular(envTex).texture;
+      envTex.dispose();
+      pmrem.dispose();
+
+      const gltf = await new GLTFLoader().loadAsync(cfg.glb);
+      scene.add(gltf.scene);
+      // 블렌더 HDRI 강도와 맞추기
+      gltf.scene.traverse((o) => {
+        if (o.isMesh && o.material && 'envMapIntensity' in o.material) {
+          o.material.envMapIntensity = cfg.envIntensity;
+        }
+      });
+      // 내보낸 블렌더 카메라가 있으면 그대로 쓰고, 없으면 설정값으로
+      let camObj = null;
+      gltf.scene.traverse((o) => { if (o.isCamera && !camObj) camObj = o; });
+      if (camObj) {
+        camera = camObj;
+        initControls(camera, cfg.target, camera.fov);
+      } else {
+        camera.position.set(cfg.cam[0], cfg.cam[1], cfg.cam[2]);
+        initControls(camera, cfg.target, cfg.fov);
+      }
+      loadingEl.remove();
+    } catch (err) {
+      console.error(err);
+      errorEl.textContent = '3D 모델을 불러오지 못했어요. 위 렌더 이미지를 봐주세요.';
+      loadingEl.remove();
+    }
+  })
+  .catch(() => {
+    errorEl.textContent = '아이디어를 불러오지 못했어요.';
+    loadingEl.remove();
+  });
 </script>
 </body>
 </html>
