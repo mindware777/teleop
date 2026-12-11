@@ -11,16 +11,16 @@ import common as C
 random.seed(23)
 
 scene = C.new_scene()
-C.set_sky(turbidity=9.0, sun_elevation=32.0, sun_rotation=140.0, strength=0.9)
+C.set_hdri("kloofendal_overcast_2k.exr", strength=1.0, rotation=0.0)
 
 # ---------------------------------------------------------------- materials
-dirt = C.pbr("Dirt", (0.30, 0.235, 0.15), metallic=0.0, roughness=1.0,
-             noise=0.5, noise_scale=2.5, bump=0.4)
-track = C.pbr("Track", (0.38, 0.30, 0.19), metallic=0.0, roughness=1.0,
-              noise=0.45, noise_scale=6.0, bump=0.25)
-olive = C.pbr("OliveDrab", (0.23, 0.26, 0.15), metallic=0.25, roughness=0.55,
-              noise=0.25, noise_scale=5.0, bump=0.1)
-olive_dark = C.pbr("OliveDark", (0.16, 0.18, 0.10), metallic=0.3, roughness=0.6)
+dirt = C.tex_pbr("Dirt", "dry_ground_01", repeat=14, normal_strength=0.9)
+track = C.tex_pbr("Track", "dry_ground_01", repeat=6,
+                  tint=(0.72, 0.62, 0.5), normal_strength=0.7)
+olive = C.tex_pbr("OliveDrab", "green_metal_rust", repeat=2, metallic=0.3,
+                  normal_strength=0.7)
+olive_dark = C.tex_pbr("OliveDark", "green_metal_rust", repeat=2, metallic=0.3,
+                       tint=(0.55, 0.55, 0.5), normal_strength=0.6)
 rubber = C.pbr("Rubber", (0.07, 0.07, 0.07), metallic=0.0, roughness=0.95,
                noise=0.3, noise_scale=10.0)
 steel_grey = C.pbr("SteelGrey", (0.35, 0.36, 0.38), metallic=0.8, roughness=0.4,
@@ -31,8 +31,8 @@ red_mark = C.pbr("RedMark", (0.65, 0.08, 0.05), metallic=0.1, roughness=0.6,
                  emission=(0.5, 0.03, 0.02), emission_strength=0.6)
 green_mark = C.pbr("GreenMark", (0.08, 0.55, 0.18), metallic=0.1, roughness=0.6,
                    emission=(0.05, 0.4, 0.1), emission_strength=0.8)
-grass_dry = C.pbr("GrassDry", (0.45, 0.38, 0.18), metallic=0.0, roughness=1.0,
-                  noise=0.5, noise_scale=8.0)
+grass_dry = C.tex_pbr("GrassDry", "withered_grass", repeat=1,
+                      normal_strength=0.5)
 grass_green = C.pbr("GrassGreen", (0.22, 0.30, 0.12), metallic=0.0, roughness=1.0,
                     noise=0.5, noise_scale=8.0)
 tree_mat = C.pbr("Treeline", (0.13, 0.19, 0.10), metallic=0.0, roughness=1.0,
@@ -118,9 +118,11 @@ panel = C.box("DetectPanel", (rx + 2.05, ry, 0.32), (1.15, 0.68, 0.06),
 C.box("PanelStripe", (rx + 2.05, ry, 0.36), (1.0, 0.1, 0.02), green_mark)
 
 # ---------------------------------------------------------------- lighting
+# Overcast HDRI is the main light now; keep a soft sun for shadows and a
+# weak sky fill only.
 C.sun_light("Sun", rot=(math.radians(58), 0, math.radians(140)),
-            energy=2.8, color=(1.0, 0.96, 0.88), angle=6.0)
-C.area_light("SkyFill", (0, 0, 9), rot=(0, 0, 0), size=12.0, power=400.0,
+            energy=2.2, color=(1.0, 0.96, 0.88), angle=6.0)
+C.area_light("SkyFill", (0, 0, 9), rot=(0, 0, 0), size=12.0, power=150.0,
              color=(0.85, 0.9, 1.0))
 
 # ---------------------------------------------------------------- camera
