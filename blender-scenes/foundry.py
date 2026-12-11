@@ -11,26 +11,26 @@ import common as C
 random.seed(11)
 
 scene = C.new_scene()
-C.set_world(color=(0.03, 0.02, 0.015), strength=1.0)
+C.set_hdri("industrial_workshop_foundry_1k.exr", strength=0.55, rotation=120.0)
 
 # ---------------------------------------------------------------- materials
-concrete = C.pbr("Concrete", (0.14, 0.14, 0.14), metallic=0.0, roughness=0.95,
-                 noise=0.45, noise_scale=3.0, bump=0.35)
-wall_mat = C.pbr("WallDark", (0.09, 0.085, 0.08), metallic=0.1, roughness=0.9,
-                 noise=0.3, noise_scale=6.0)
-steel = C.pbr("FurnaceSteel", (0.16, 0.15, 0.14), metallic=0.85, roughness=0.45,
-              noise=0.35, noise_scale=4.0, bump=0.15)
-steel_rust = C.pbr("FurnaceRust", (0.28, 0.16, 0.09), metallic=0.55, roughness=0.7,
-                   noise=0.5, noise_scale=3.0, bump=0.3)
+concrete = C.tex_pbr("ConcreteFloor", "concrete_floor_02", repeat=8,
+                     normal_strength=0.8)
+wall_mat = C.tex_pbr("WallConcrete", "concrete_floor_02", repeat=4,
+                     tint=(0.45, 0.44, 0.42), normal_strength=0.6)
+steel = C.tex_pbr("FurnaceSteel", "metal_plate", repeat=2, metallic=0.85,
+                  normal_strength=0.7)
+steel_rust = C.tex_pbr("FurnaceRust", "rusty_metal", repeat=2, metallic=0.5,
+                       normal_strength=0.8)
 molten = C.pbr("Molten", (0.35, 0.08, 0.01), metallic=0.0, roughness=0.25,
                emission=(1.0, 0.28, 0.02), emission_strength=9.0)
-robot_blue = C.pbr("HyundaiBlue", (0.10, 0.24, 0.44), metallic=0.45,
-                   roughness=0.32, noise=0.12, noise_scale=8.0)
+robot_blue = C.tex_pbr("HyundaiBlue", "blue_metal_plate", repeat=2,
+                       metallic=0.4, normal_strength=0.6)
 robot_dark = C.pbr("RobotDark", (0.12, 0.13, 0.16), metallic=0.7, roughness=0.4)
 slag_mat = C.pbr("Slag", (0.30, 0.30, 0.30), metallic=0.25, roughness=0.9,
                  noise=0.4, noise_scale=8.0)
-pipe_mat = C.pbr("Pipe", (0.20, 0.18, 0.15), metallic=0.8, roughness=0.5,
-                 noise=0.3, noise_scale=5.0)
+pipe_mat = C.tex_pbr("Pipe", "rusty_metal", repeat=3, metallic=0.6,
+                     tint=(0.8, 0.8, 0.8), normal_strength=0.6)
 hazard = C.pbr("HazardYellow", (0.75, 0.55, 0.05), metallic=0.2, roughness=0.6)
 
 # ---------------------------------------------------------------- room
@@ -113,11 +113,12 @@ C.point_light("FurnaceLightB", (3.4, -2.0, 3.6), color=(1.0, 0.35, 0.08),
 C.area_light("KeyLight", (2.5, 5.5, 6.5), rot=(0.5, 0.35, 0.0), size=5.0,
              power=700.0, color=(0.85, 0.9, 1.0))
 C.area_light("FillLight", (-5.0, 4.0, 4.0), rot=(0.7, -0.6, 0.0), size=4.0,
-             power=250.0, color=(1.0, 0.85, 0.7))
+             power=420.0, color=(1.0, 0.85, 0.7))
 C.point_light("RobotLight", (0, 1.6, 4.0), color=(1.0, 0.6, 0.3), power=120.0)
 
 # ---------------------------------------------------------------- camera
-C.set_camera(loc=(5.6, 6.4, 3.4), target=(-0.6, -0.6, 1.6), lens=50.0,
+# Pulled back vs v1 so both furnaces and the whole arm read in frame.
+C.set_camera(loc=(6.9, 7.9, 4.1), target=(-0.8, -0.9, 1.5), lens=50.0,
              fstop=2.8, focus_loc=(-0.9, 0.4, 1.9))
 
 C.finish("foundry", samples=96)
