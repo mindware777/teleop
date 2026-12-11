@@ -47,7 +47,9 @@
   <div class="toolbar">
     <button id="playBtn">일시정지</button>
     <button id="resetBtn">시점 초기화</button>
-    <span class="hint">드래그해서 돌리고, 휠로 확대·축소해요.</span>
+    <button id="zoomInBtn" title="확대">＋</button>
+    <button id="zoomOutBtn" title="축소">－</button>
+    <span class="hint">드래그해서 돌리고, ＋/－ 버튼으로 확대·축소해요.</span>
   </div>
   <div class="legend" id="legend"></div>
   <p id="error"></p>
@@ -126,10 +128,24 @@ function initControls(cam, target, fov) {
   controls.target.set(target[0], target[1], target[2]);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 3;
+  controls.minDistance = 4;
   controls.maxDistance = 30;
+  // 페이지 스크롤이 뷰어 줌으로 들어가는 걸 막고(휠 줌 끄기),
+  // 카메라가 수평선 아래로 내려가 바닥만 비추는 것도 막는다.
+  controls.enableZoom = false;
+  controls.enablePan = false;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.autoRotate = autoRotate;
   controls.autoRotateSpeed = 1.0;
+  controls.update();
+}
+
+// 버튼 줌: 카메라를 타깃 방향으로만 이동 (4~30 범위)
+function zoomBy(factor) {
+  if (!controls) return;
+  const off = camera.position.clone().sub(controls.target);
+  off.setLength(THREE.MathUtils.clamp(off.length() * factor, 4, 30));
+  camera.position.copy(controls.target).add(off);
   controls.update();
 }
 
@@ -149,6 +165,8 @@ document.getElementById('playBtn').addEventListener('click', (e) => {
 document.getElementById('resetBtn').addEventListener('click', () => {
   if (controls) { controls.reset(); }
 });
+document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.8));
+document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(1.25));
 
 window.addEventListener('resize', () => {
   renderer.setSize(stage.clientWidth, 480);
@@ -187,6 +205,12 @@ fetch('ideas.json')
       gltf.scene.traverse((o) => {
         if (o.isMesh && o.material && 'envMapIntensity' in o.material) {
           o.material.envMapIntensity = cfg.envIntensity;
+        }
+        // 블렌더에서 내보낸 조명 강도는 Cycles 단위라 three.js에서는 수천 배로
+        // 과하게 들어간다 (태양 1502, 포인트등 2만). 상식적인 범위로 줄인다.
+        if (o.isLight) {
+          if (o.isDirectionalLight) o.intensity *= 0.002;
+          else if (o.isPointLight) o.intensity *= 0.005;
         }
       });
       // 내보낸 블렌더 카메라가 있으면 그대로 쓰고, 없으면 설정값으로
