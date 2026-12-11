@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mindware — 원격로봇 아이디어 노트</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; line-height: 1.6; background: #0f1115; color: #e8eaf0; }
+  a { color: #7cc4ff; }
+  header { max-width: 860px; margin: 0 auto; padding: 56px 20px 8px; }
+  header h1 { font-size: 2rem; margin: 0 0 8px; }
+  header p { color: #aab0c0; margin: 4px 0; }
+  .rule { max-width: 860px; margin: 24px auto 0; border-top: 1px solid #2a2f3a; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 64px; }
+  .format { background: #171b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 16px 20px; color: #aab0c0; font-size: .95rem; }
+  .format b { color: #e8eaf0; }
+  .card { background: #171b22; border: 1px solid #2a2f3a; border-radius: 12px; padding: 20px 22px; margin-top: 20px; }
+  .card h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .meta { color: #8b93a5; font-size: .85rem; margin-bottom: 12px; }
+  .card h3 { font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: #7cc4ff; margin: 14px 0 2px; }
+  .card p { margin: 2px 0; }
+  .tag { display: inline-block; font-size: .75rem; border: 1px solid #3a4152; border-radius: 999px; padding: 2px 10px; margin-right: 6px; color: #c6cddd; }
+  .status { color: #9fe8b0; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 48px; color: #8b93a5; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mindware — 원격로봇 아이디어 노트</h1>
+  <p>사람이 갈 수 없는 곳, 가면 다치는 곳에 원격로봇을 보내는 연구 노트.</p>
+  <p>매일 하나의 현장을 적는다. 비용은 추정치이고, 어려움은 솔직하게 적는다.</p>
+</header>
+<div class="rule"></div>
+<main>
+  <div class="format">
+    한 아이디어의 형식 — <b>어디</b>에 <b>어떤 문제</b>가 있고, <b>어떤 원격로봇</b>으로 해결하며, <b>얼마</b>에 할 수 있고, <b>어려움은 무엇</b>인지.
+  </div>
+  <div id="ideas"><p style="color:#8b93a5">아이디어를 불러오는 중…</p></div>
+</main>
+<footer>
+  Mindware · 원격제어 소프트웨어 연구 노트 · <a href="https://github.com/mindware777/teleop">github.com/mindware777/teleop</a>
+</footer>
+<script>
+fetch('ideas.json')
+  .then(r => r.json())
+  .then(data => {
+    const el = document.getElementById('ideas');
+    el.innerHTML = data.ideas.map(i => `
+      <article class="card">
+        <h2>${i.place}</h2>
+        <div class="meta">${i.date} · ${i.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <h3>문제</h3><p>${i.problem}</p>
+        <h3>원격로봇 해결책</h3><p>${i.solution}</p>
+        <h3>비용</h3><p>${i.cost}</p>
+        <h3>어려움</h3><p>${i.difficulty}</p>
+        <p class="meta" style="margin-top:12px"><span class="status">${i.status}</span>${i.source ? ` · 출처: ${i.source}` : ''}</p>
+      </article>`).join('');
+  })
+  .catch(() => {
+    document.getElementById('ideas').innerHTML = '<p style="color:#8b93a5">아이디어를 불러오지 못했어요.</p>';
+  });
+</script>
+</body>
+</html>
