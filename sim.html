@@ -57,7 +57,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 
 // 블렌더 장면을 glTF로 내보낸 파일 + 같은 HDRI 조명.
 // 카메라 위치는 블렌더 장면의 카메라와 같아요 (Blender Z-up → Three Y-up 변환 적용).
@@ -176,7 +176,7 @@ fetch('ideas.json')
     try {
       // 같은 HDRI로 조명 (블렌더 렌더와 같은 환경광)
       const pmrem = new THREE.PMREMGenerator(renderer);
-      const envTex = await new RGBELoader().loadAsync(cfg.env);
+      const envTex = await new EXRLoader().loadAsync(cfg.env);
       scene.environment = pmrem.fromEquirectangular(envTex).texture;
       envTex.dispose();
       pmrem.dispose();
