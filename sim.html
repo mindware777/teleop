@@ -90,6 +90,10 @@ const MODELS = {
     env: 'models/env/empty_warehouse_01_1k.exr',
     envIntensity: 0.5,
     cam: [7.6, 3.6, 6.4], target: [0.2, 1.4, -1.4], fov: 35,
+    // 원전 홀은 작아서(22×18) 기본 궤도 반경 11이면 카메라가 벽 밖으로
+    // 나가 벽이 화면을 가득 채운다. 거리를 8로 줄이고 방위각을 앞쪽
+    // ±70°로 제한해 카메라가 홀 안에 머물게 한다.
+    camDistance: 8, azimuthHalfRange: 1.22, maxDistance: 10,
     legend: `<h3>장면 요소</h3><ul>
       <li><span class="swatch" style="background:#3a5a78"></span>원격 매니퓰레이터 로봇 — 방사선 구역 안에서만 움직인다</li>
       <li><span class="swatch" style="background:#d8b400"></span>방사선 경고 구역 — 사람이 들어갈 수 없다</li>
@@ -118,18 +122,26 @@ scene.background = new THREE.Color(0x14171d);
 let camera = new THREE.PerspectiveCamera(40, stage.clientWidth / 480, 0.1, 200);
 let controls = null;
 let autoRotate = true;
+let azimuthLimits = null; // { min, max } — 방위각 제한이 있는 장면만 사용
 const clock = new THREE.Clock();
 
-function initControls(cam, target, fov) {
+function initControls(cam, target, fov, cfg) {
   cam.fov = fov;
   cam.aspect = stage.clientWidth / 480;
   cam.updateProjectionMatrix();
+  const targetVec = new THREE.Vector3(target[0], target[1], target[2]);
+  // 장면 크기에 맞게 카메라 거리 조정 (원전: 홀이 작아 궤도가 벽을 뚫음)
+  if (cfg.camDistance) {
+    const off = cam.position.clone().sub(targetVec);
+    off.setLength(cfg.camDistance);
+    cam.position.copy(targetVec).add(off);
+  }
   controls = new OrbitControls(cam, renderer.domElement);
-  controls.target.set(target[0], target[1], target[2]);
+  controls.target.copy(targetVec);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 4;
-  controls.maxDistance = 30;
+  controls.maxDistance = cfg.maxDistance || 30;
   // 페이지 스크롤이 뷰어 줌으로 들어가는 걸 막고(휠 줌 끄기),
   // 카메라가 수평선 아래로 내려가 바닥만 비추는 것도 막는다.
   controls.enableZoom = false;
@@ -137,14 +149,23 @@ function initControls(cam, target, fov) {
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.autoRotate = autoRotate;
   controls.autoRotateSpeed = 1.0;
+  if (cfg.azimuthHalfRange) {
+    const off = cam.position.clone().sub(controls.target);
+    const theta0 = Math.atan2(off.x, off.z);
+    controls.minAzimuthAngle = theta0 - cfg.azimuthHalfRange;
+    controls.maxAzimuthAngle = theta0 + cfg.azimuthHalfRange;
+    azimuthLimits = { min: controls.minAzimuthAngle, max: controls.maxAzimuthAngle };
+  } else {
+    azimuthLimits = null;
+  }
   controls.update();
 }
 
-// 버튼 줌: 카메라를 타깃 방향으로만 이동 (4~30 범위)
+// 버튼 줌: 카메라를 타깃 방향으로만 이동 (min~maxDistance 범위)
 function zoomBy(factor) {
   if (!controls) return;
   const off = camera.position.clone().sub(controls.target);
-  off.setLength(THREE.MathUtils.clamp(off.length() * factor, 4, 30));
+  off.setLength(THREE.MathUtils.clamp(off.length() * factor, controls.minDistance, controls.maxDistance));
   camera.position.copy(controls.target).add(off);
   controls.update();
 }
@@ -152,7 +173,16 @@ function zoomBy(factor) {
 function loop() {
   requestAnimationFrame(loop);
   clock.getDelta();
-  if (controls) controls.update();
+  if (controls) {
+    // 방위각 제한이 있으면 자동 회전을 왕복시킨다 (끝에서 방향 전환)
+    if (azimuthLimits && autoRotate) {
+      const off = camera.position.clone().sub(controls.target);
+      const theta = Math.atan2(off.x, off.z);
+      if (theta >= azimuthLimits.max - 0.02 && controls.autoRotateSpeed > 0) controls.autoRotateSpeed = -1.0;
+      if (theta <= azimuthLimits.min + 0.02 && controls.autoRotateSpeed < 0) controls.autoRotateSpeed = 1.0;
+    }
+    controls.update();
+  }
   renderer.render(scene, camera);
 }
 loop();
@@ -218,10 +248,10 @@ fetch('ideas.json')
       gltf.scene.traverse((o) => { if (o.isCamera && !camObj) camObj = o; });
       if (camObj) {
         camera = camObj;
-        initControls(camera, cfg.target, camera.fov);
+        initControls(camera, cfg.target, camera.fov, cfg);
       } else {
         camera.position.set(cfg.cam[0], cfg.cam[1], cfg.cam[2]);
-        initControls(camera, cfg.target, cfg.fov);
+        initControls(camera, cfg.target, cfg.fov, cfg);
       }
       loadingEl.remove();
     } catch (err) {
