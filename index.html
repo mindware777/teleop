@@ -53,6 +53,7 @@ fetch('ideas.json')
       <article class="card">
         <h2>${i.place}</h2>
         <div class="meta">${i.date} · ${i.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        ${i.render ? `<a href="sim.html?id=${i.id}"><img src="${i.render}" alt="${i.place} 블렌더 렌더" style="width:100%;border-radius:10px;margin-top:4px;display:block;"></a>` : ''}
         <h3>문제</h3><p>${i.problem}</p>
         <h3>로봇 — 어떤 형태인가</h3><p>${i.robot}</p>
         <h3>가격</h3><p>${i.price}</p>
