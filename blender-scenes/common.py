@@ -90,7 +90,14 @@ def tex_pbr(name, slug, repeat=4.0, metallic=0.0, normal_strength=1.0,
 
 def pbr(name, color, metallic=0.0, roughness=0.6, noise=0.0, noise_scale=5.0,
         bump=0.0, emission=None, emission_strength=0.0):
-    """Principled PBR material with optional procedural noise variation."""
+    """Principled PBR material with optional procedural noise variation.
+
+    NOTE (glTF): the base color must stay a plain socket value. Routing it
+    through a MixRGB/noise chain makes the glTF exporter drop the base
+    color entirely (material comes out white in viewers), so `noise` no
+    longer varies the color — it is kept in the signature for compatibility
+    and ignored unless `bump` is set, in which case the noise drives the
+    bump map only."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -101,33 +108,18 @@ def pbr(name, color, metallic=0.0, roughness=0.6, noise=0.0, noise_scale=5.0,
     if emission is not None:
         bsdf.inputs["Emission Color"].default_value = (*emission, 1.0)
         bsdf.inputs["Emission Strength"].default_value = emission_strength
-    if noise > 0.0 or bump > 0.0:
+    if bump > 0.0:
         tex_coord = nt.nodes.new("ShaderNodeTexCoord")
         noise_tex = nt.nodes.new("ShaderNodeTexNoise")
         noise_tex.inputs["Scale"].default_value = noise_scale
         noise_tex.inputs["Detail"].default_value = 2.5
         noise_tex.inputs["Roughness"].default_value = 0.7
         nt.links.new(tex_coord.outputs["Generated"], noise_tex.inputs["Vector"])
-        if noise > 0.0:
-            ramp = nt.nodes.new("ShaderNodeValToRGB")
-            ramp.color_ramp.elements[0].position = 0.5 - noise / 2
-            ramp.color_ramp.elements[1].position = 0.5 + noise / 2
-            ramp.color_ramp.elements[0].color = (0.55, 0.55, 0.55, 1)
-            ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1)
-            nt.links.new(noise_tex.outputs["Fac"], ramp.inputs["Fac"])
-            mix = nt.nodes.new("ShaderNodeMixRGB")
-            mix.blend_type = 'MULTIPLY'
-            mix.inputs[0].default_value = noise
-            mix.inputs[1].default_value = (*color, 1.0)
-            mix.inputs[2].default_value = (1.0, 1.0, 1.0, 1.0)
-            nt.links.new(ramp.outputs["Color"], mix.inputs[2])
-            nt.links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
-        if bump > 0.0:
-            bump_node = nt.nodes.new("ShaderNodeBump")
-            bump_node.inputs["Strength"].default_value = bump
-            bump_node.inputs["Distance"].default_value = 0.05
-            nt.links.new(noise_tex.outputs["Fac"], bump_node.inputs["Height"])
-            nt.links.new(bump_node.outputs["Normal"], bsdf.inputs["Normal"])
+        bump_node = nt.nodes.new("ShaderNodeBump")
+        bump_node.inputs["Strength"].default_value = bump
+        bump_node.inputs["Distance"].default_value = 0.05
+        nt.links.new(noise_tex.outputs["Fac"], bump_node.inputs["Height"])
+        nt.links.new(bump_node.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
@@ -352,6 +344,10 @@ def _is_anim():
     return "--anim" in sys.argv
 
 
+def _is_export():
+    return "--export" in sys.argv
+
+
 def setup_cycles(samples=96, res=(1280, 720)):
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
@@ -392,8 +388,20 @@ def setup_eevee(res=(1280, 720)):
 
 
 def finish(name, samples=96):
-    """Render the still, or (with --anim) an Eevee orbit clip frame sequence."""
+    """Render the still, or (with --anim) an Eevee orbit clip frame sequence,
+    or (with --export) a glTF binary (.glb) of the same scene for the web
+    interactive viewer."""
     scene = bpy.context.scene
+    if _is_export():
+        out_dir = os.path.expanduser("~/workspace/teleop-site/models")
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, "%s.glb" % name)
+        print("EXPORT: exporting %s" % path)
+        bpy.ops.export_scene.gltf(filepath=path, export_format='GLB',
+                                   export_apply=True, export_lights=True,
+                                   export_cameras=True)
+        print("EXPORT_DONE: %s" % path)
+        return
     out_dir = os.path.expanduser("~/workspace/teleop-site/renders")
     os.makedirs(out_dir, exist_ok=True)
     if _is_anim():
