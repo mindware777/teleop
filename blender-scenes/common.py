@@ -28,6 +28,66 @@ def new_scene():
 
 
 # ------------------------------------------------------------------ materials
+ASSET_DIR = os.path.expanduser("~/workspace/blender-assets")
+
+
+def _load_image(path, non_color=False):
+    img = bpy.data.images.load(path, check_existing=True)
+    if non_color:
+        img.colorspace_settings.name = 'Non-Color'
+    return img
+
+
+def tex_pbr(name, slug, repeat=4.0, metallic=0.0, normal_strength=1.0,
+            tint=(1.0, 1.0, 1.0), rough_scale=1.0):
+    """Principled PBR material from a Poly Haven texture set
+    (diff / rough / nor_gl, 1k JPG). Generated coords, tiled `repeat` times.
+    `tint` multiplies the diffuse color (use it to darken/recolor one use of
+    a shared texture)."""
+    base = os.path.join(ASSET_DIR, "textures", slug)
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    bsdf.inputs["Metallic"].default_value = metallic
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (repeat, repeat, repeat)
+    nt.links.new(tex_coord.outputs["Generated"], mapping.inputs["Vector"])
+    diff = nt.nodes.new("ShaderNodeTexImage")
+    diff.image = _load_image(os.path.join(base, "%s_diff_1k.jpg" % slug))
+    nt.links.new(mapping.outputs["Vector"], diff.inputs["Vector"])
+    if tint != (1.0, 1.0, 1.0):
+        mix = nt.nodes.new("ShaderNodeMixRGB")
+        mix.blend_type = 'MULTIPLY'
+        mix.inputs[0].default_value = 1.0
+        mix.inputs[1].default_value = (*tint, 1.0)
+        nt.links.new(diff.outputs["Color"], mix.inputs[2])
+        nt.links.new(mix.outputs["Color"], bsdf.inputs["Base Color"])
+    else:
+        nt.links.new(diff.outputs["Color"], bsdf.inputs["Base Color"])
+    rough = nt.nodes.new("ShaderNodeTexImage")
+    rough.image = _load_image(os.path.join(base, "%s_rough_1k.jpg" % slug),
+                              non_color=True)
+    nt.links.new(mapping.outputs["Vector"], rough.inputs["Vector"])
+    if rough_scale != 1.0:
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[1].position = max(0.05, min(1.0, rough_scale))
+        nt.links.new(rough.outputs["Color"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Roughness"])
+    else:
+        nt.links.new(rough.outputs["Color"], bsdf.inputs["Roughness"])
+    nor = nt.nodes.new("ShaderNodeTexImage")
+    nor.image = _load_image(os.path.join(base, "%s_nor_gl_1k.jpg" % slug),
+                            non_color=True)
+    nt.links.new(mapping.outputs["Vector"], nor.inputs["Vector"])
+    nmap = nt.nodes.new("ShaderNodeNormalMap")
+    nmap.inputs["Strength"].default_value = normal_strength
+    nt.links.new(nor.outputs["Color"], nmap.inputs["Color"])
+    nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
 def pbr(name, color, metallic=0.0, roughness=0.6, noise=0.0, noise_scale=5.0,
         bump=0.0, emission=None, emission_strength=0.0):
     """Principled PBR material with optional procedural noise variation."""
@@ -185,6 +245,26 @@ def empty(name, loc):
 
 
 # ------------------------------------------------------------------ lights / world
+def set_hdri(filename, strength=1.0, rotation=0.0):
+    """World environment from a Poly Haven HDRI EXR in ~/workspace/blender-assets/hdris/."""
+    world = bpy.data.worlds.new("World")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    nt = world.node_tree
+    bg = nt.nodes["Background"]
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (0, 0, math.radians(rotation))
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(
+        os.path.join(ASSET_DIR, "hdris", filename), check_existing=True)
+    nt.links.new(tex_coord.outputs["Generated"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], env.inputs["Vector"])
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = strength
+    return world
+
+
 def set_world(color=(0.02, 0.02, 0.02), strength=1.0):
     world = bpy.data.worlds.new("World")
     bpy.context.scene.world = world
