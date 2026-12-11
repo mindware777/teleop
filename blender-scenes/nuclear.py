@@ -13,26 +13,26 @@ import common as C
 random.seed(53)
 
 scene = C.new_scene()
-C.set_world(color=(0.045, 0.055, 0.07), strength=1.0)
+C.set_hdri("empty_warehouse_01_1k.exr", strength=0.5, rotation=90.0)
 
 # ---------------------------------------------------------------- materials
-concrete = C.pbr("Concrete", (0.32, 0.33, 0.35), metallic=0.0, roughness=0.85,
-                 noise=0.4, noise_scale=3.0, bump=0.3)
-concrete_floor = C.pbr("FloorConcrete", (0.38, 0.39, 0.41), metallic=0.05,
-                       roughness=0.45, noise=0.3, noise_scale=4.0, bump=0.12)
-wall_mat = C.pbr("WallGrey", (0.42, 0.44, 0.47), metallic=0.05, roughness=0.8,
-                 noise=0.25, noise_scale=5.0)
-pipe_mat = C.pbr("Pipe", (0.35, 0.37, 0.4), metallic=0.8, roughness=0.45,
-                 noise=0.25, noise_scale=5.0)
+concrete = C.tex_pbr("ColumnConcrete", "concrete_floor_02", repeat=2,
+                     tint=(0.7, 0.7, 0.72), normal_strength=0.6)
+concrete_floor = C.tex_pbr("FloorConcrete", "concrete_floor_02", repeat=8,
+                           tint=(0.92, 0.94, 1.0), normal_strength=0.7)
+wall_mat = C.tex_pbr("WallConcrete", "concrete_floor_02", repeat=4,
+                     tint=(0.6, 0.62, 0.66), normal_strength=0.6)
+pipe_mat = C.tex_pbr("Pipe", "metal_plate", repeat=3, metallic=0.8,
+                     tint=(0.85, 0.85, 0.85), normal_strength=0.6)
 pipe_yellow = C.pbr("PipeYellow", (0.72, 0.55, 0.08), metallic=0.5,
                     roughness=0.5, noise=0.2, noise_scale=6.0)
-arm_blue = C.pbr("ArmBlue", (0.22, 0.33, 0.48), metallic=0.5, roughness=0.35,
-                 noise=0.12, noise_scale=8.0)
+arm_blue = C.tex_pbr("ArmBlue", "blue_metal_plate", repeat=2, metallic=0.45,
+                     normal_strength=0.6)
 arm_dark = C.pbr("ArmDark", (0.14, 0.16, 0.19), metallic=0.7, roughness=0.4)
 track_mat = C.pbr("Track", (0.12, 0.12, 0.13), metallic=0.4, roughness=0.85,
                   noise=0.3, noise_scale=8.0)
-steel = C.pbr("Steel", (0.5, 0.52, 0.55), metallic=0.85, roughness=0.35,
-              noise=0.2, noise_scale=6.0)
+steel = C.tex_pbr("Steel", "metal_plate", repeat=2, metallic=0.85,
+                  normal_strength=0.6)
 hazard_yellow = C.pbr("HazardYellow", (0.78, 0.6, 0.05), metallic=0.15,
                       roughness=0.55)
 hazard_black = C.pbr("HazardBlack", (0.05, 0.05, 0.05), metallic=0.1,
@@ -237,13 +237,15 @@ C.area_light("HallFill", (4.0, -5.0, 5.5), rot=(0.5, -0.4, 0.0), size=5.0,
 for i, x in enumerate((-6.0, 0.0, 6.0)):
     C.box("CeilLamp%02d" % i, (x, -2, 6.8), (1.6, 0.7, 0.1), lamp_mat)
 C.point_light("BoothWarm", (bx, by, 2.6), color=(1.0, 0.72, 0.4),
-              power=220.0, radius=0.4)
+              power=380.0, radius=0.4)
 C.point_light("RobotRim", (-4.5, 2.5, 3.5), color=(0.6, 0.75, 1.0),
               power=180.0)
 
 # ---------------------------------------------------------------- camera
 # Wide 3/4 view: control booth right-foreground, robot hall center-left.
-C.set_camera(loc=(8.6, -4.6, 3.1), target=(-0.8, 0.8, 1.3), lens=35.0,
+# Pulled back and widened vs v1 so the operator, desk and glowing screens
+# inside the booth are actually visible in frame.
+C.set_camera(loc=(7.6, -6.4, 3.6), target=(0.2, 1.4, 1.4), lens=32.0,
              fstop=4.0, focus_loc=(-2.5, -0.5, 1.8))
 
 C.finish("nuclear", samples=96)
