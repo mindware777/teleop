@@ -37,6 +37,8 @@
   <p id="caption"></p>
 </header>
 <main>
+  <img id="renderImg" alt="블렌더 실사 렌더" style="display:none;width:100%;border-radius:12px;border:1px solid #2a2f3a;">
+  <p class="hint" style="margin-top:16px;">아래는 구조를 보여주는 인터랙티브 스케치예요.</p>
   <div id="stage"></div>
   <div class="toolbar">
     <button id="playBtn">일시정지</button>
@@ -432,6 +434,8 @@ fetch('ideas.json')
     if (!idea) { errorEl.textContent = '아이디어를 찾을 수 없어요.'; return; }
     titleEl.textContent = idea.place;
     captionEl.textContent = (idea.sim && idea.sim.caption) || '';
+    const renderImg = document.getElementById('renderImg');
+    if (idea.render) { renderImg.src = idea.render; renderImg.style.display = 'block'; }
     const type = idea.sim ? idea.sim.type : 'foundry';
     animate = builders[type] ? builders[type]() : builders.foundry();
     updateCamera();
