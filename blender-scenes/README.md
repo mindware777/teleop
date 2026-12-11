@@ -28,6 +28,34 @@ Stills render at 1280x720, 96 samples, Cycles + OpenImageDenoise, and are
 written to `../renders/<scene>.png` (relative to this folder's parent,
 i.e. the site root's `renders/` directory).
 
+## Interactive viewer (glTF export)
+
+The site's interactive view (`sim.html`) shows the same Blender scene as
+the render — not a separate Three.js rebuild. Each scene script can export
+itself as a glTF binary:
+
+```bash
+blender -b --python foundry.py -- --export   # writes models/foundry.glb
+```
+
+Then inject the texture tints (see below) and push `models/*.glb` plus the
+matching 1k HDRI in `models/env/` — the viewer loads the same HDRI as its
+environment light.
+
+Two export gotchas, both already handled:
+
+1. **Plain-color materials came out white.** Blender's glTF exporter drops
+   a base color that is routed through a MixRGB/noise node chain. So
+   `common.py:pbr()` keeps the base color a plain socket value (noise only
+   drives the bump map, if any). If you add a material, keep its Base Color
+   unlinked from node chains.
+2. **Texture tints were dropped.** `tex_pbr(tint=...)` multiplies the
+   texture with a MixRGB node, which the exporter ignores. Run
+   `python3 blender-scenes/fix_glb_tints.py` after exporting — it writes
+   each tint into the GLB as `baseColorFactor` (which multiplies the texture
+   in glTF, exactly what the tint did). Keep the `TINTS` map in that script
+   in sync with the scene scripts.
+
 ## Animation (orbit clip)
 
 Each scene script also supports an animation mode that renders a frame
