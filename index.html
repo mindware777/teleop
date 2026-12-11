@@ -23,6 +23,8 @@
   .card p { margin: 2px 0; }
   .tag { display: inline-block; font-size: .75rem; border: 1px solid #3a4152; border-radius: 999px; padding: 2px 10px; margin-right: 6px; color: #c6cddd; }
   .status { color: #9fe8b0; }
+  .sim-btn { display: inline-block; margin-top: 16px; padding: 8px 16px; border-radius: 8px; background: #2b6cb0; color: #fff; text-decoration: none; font-weight: 600; }
+  .sim-btn:hover { background: #2f7fc9; }
   footer { max-width: 860px; margin: 0 auto; padding: 0 20px 48px; color: #8b93a5; font-size: .85rem; }
 </style>
 </head>
@@ -30,12 +32,12 @@
 <header>
   <h1>Mindware — 원격로봇 아이디어 노트</h1>
   <p>사람이 갈 수 없는 곳, 가면 다치는 곳에 원격로봇을 보내는 연구 노트.</p>
-  <p>매일 하나의 현장을 적는다. 비용은 추정치이고, 어려움은 솔직하게 적는다.</p>
+  <p>아이디어는 무궁무진하다. 그래서 여기는 <b>검증</b>이 핵심이다. 로봇 형태, 가격, 산 기업, 판매 루트, 필요 기술을 출처와 함께 적는다. 모르는 건 모른다고 적는다.</p>
 </header>
 <div class="rule"></div>
 <main>
   <div class="format">
-    한 아이디어의 형식 — <b>어디</b>에 <b>어떤 문제</b>가 있고, <b>어떤 원격로봇</b>으로 해결하며, <b>얼마</b>에 할 수 있고, <b>어려움은 무엇</b>인지.
+    한 아이디어의 형식 — <b>어디</b>에 <b>어떤 문제</b>가 있고, <b>어떤 로봇</b>으로 해결하며, <b>얼마</b>인지, <b>누가 샀는지</b>, <b>어떻게 파는지</b>, <b>필요 기술</b>은 무엇인지. 그리고 <b>3D 시뮬레이션</b>으로 어떻게 동작하는지 보여준다.
   </div>
   <div id="ideas"><p style="color:#8b93a5">아이디어를 불러오는 중…</p></div>
 </main>
@@ -52,10 +54,14 @@ fetch('ideas.json')
         <h2>${i.place}</h2>
         <div class="meta">${i.date} · ${i.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
         <h3>문제</h3><p>${i.problem}</p>
-        <h3>원격로봇 해결책</h3><p>${i.solution}</p>
-        <h3>비용</h3><p>${i.cost}</p>
+        <h3>로봇 — 어떤 형태인가</h3><p>${i.robot}</p>
+        <h3>가격</h3><p>${i.price}</p>
+        <h3>산 기업 — 수요 근거</h3><p>${i.buyer}</p>
+        <h3>판매 루트</h3><p>${i.sales_route}</p>
+        <h3>필요 기술</h3><p>${i.tech}</p>
         <h3>어려움</h3><p>${i.difficulty}</p>
         <p class="meta" style="margin-top:12px"><span class="status">${i.status}</span>${i.source ? ` · 출처: ${i.source}` : ''}</p>
+        <a class="sim-btn" href="sim.html?id=${i.id}">3D 시뮬레이션으로 보기</a>
       </article>`).join('');
   })
   .catch(() => {
