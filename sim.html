@@ -99,6 +99,16 @@ const MODELS = {
       <li><span class="swatch" style="background:#d8b400"></span>방사선 경고 구역 — 사람이 들어갈 수 없다</li>
       <li><span class="swatch" style="background:#2b6cb0"></span>차폐된 안전실의 조종사 — 화면으로 보고 원격 조종한다</li></ul>`,
   },
+  firefighting: {
+    glb: 'models/firefighting.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.35,
+    cam: [12.5, 7.0, 17.5], target: [-0.8, 2.0, -1.4], fov: 33,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#cc2211"></span>무인소방로봇 — 6×6, 방수포로 불길에 물을 뿌린다</li>
+      <li><span class="swatch" style="background:#ff6600"></span>불타는 공장 — 500~800℃, 소방관이 들어갈 수 없다</li>
+      <li><span class="swatch" style="background:#d8c400"></span>조종사 — 건물 밖 안전한 곳에서 화면으로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
