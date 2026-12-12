@@ -25,6 +25,9 @@ TINTS = {
         "WallConcrete": (0.6, 0.62, 0.66),
         "Pipe": (0.85, 0.85, 0.85),
     },
+    "firefighting": {
+        "GroundConcrete": (0.32, 0.32, 0.35),
+    },
 }
 
 
