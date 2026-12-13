@@ -109,6 +109,16 @@ const MODELS = {
       <li><span class="swatch" style="background:#ff6600"></span>불타는 공장 — 500~800℃, 소방관이 들어갈 수 없다</li>
       <li><span class="swatch" style="background:#d8c400"></span>조종사 — 건물 밖 안전한 곳에서 화면으로 원격 조종한다</li></ul>`,
   },
+  liveline: {
+    glb: 'models/liveline.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.85,
+    cam: [15.5, 8.6, 20.5], target: [0.4, 4.3, -0.8], fov: 36,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#1565c0"></span>차량 고정 양팔 로봇 — 절연 팔로 22.9kV 활선 옆에서 점퍼선을 잡는다</li>
+      <li><span class="swatch" style="background:#eb6b08"></span>주황 절연커버·붐대 — 활선작업의 절연 표시</li>
+      <li><span class="swatch" style="background:#d8c400"></span>조종사 — 지상에서 XR 헤드셋으로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
