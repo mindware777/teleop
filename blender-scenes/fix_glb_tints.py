@@ -25,6 +25,11 @@ TINTS = {
         "WallConcrete": (0.6, 0.62, 0.66),
         "Pipe": (0.85, 0.85, 0.85),
     },
+    "liveline": {
+        "GroundConcrete": (0.38, 0.38, 0.40),
+        "Grass": (0.55, 0.62, 0.42),
+        "PoleConcrete": (0.62, 0.62, 0.64),
+    },
     "firefighting": {
         "GroundConcrete": (0.32, 0.32, 0.35),
     },
