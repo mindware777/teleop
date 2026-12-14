@@ -33,6 +33,9 @@ TINTS = {
     "firefighting": {
         "GroundConcrete": (0.32, 0.32, 0.35),
     },
+    "demil": {
+        "FloorConcrete": (0.55, 0.56, 0.58),
+    },
 }
 
 
