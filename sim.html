@@ -119,6 +119,19 @@ const MODELS = {
       <li><span class="swatch" style="background:#eb6b08"></span>주황 절연커버·붐대 — 활선작업의 절연 표시</li>
       <li><span class="swatch" style="background:#d8c400"></span>조종사 — 지상에서 XR 헤드셋으로 원격 조종한다</li></ul>`,
   },
+  demil: {
+    glb: 'models/demil.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [-0.6, 8.2, 15.5], target: [1.0, 1.25, -0.7], fov: 34,
+    // 앞쪽이 열린 단면 장면이라 방위각을 앞쪽 ±65°로 제한해 카메라가
+    // 벽 뒤로 돌아가지 않게 한다.
+    azimuthHalfRange: 1.13, maxDistance: 26,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#d98c0d"></span>고정 페데스탈 로봇팔 — 폐포탄을 집어 CNC 선반에 넣는다</li>
+      <li><span class="swatch" style="background:#4a5230"></span>폐포탄 — 폭발물이 그대로 들어 있어 사람이 옆에 설 수 없다</li>
+      <li><span class="swatch" style="background:#7a7a72"></span>방폭벽·방폭창 — 조종사는 벽 밖 안전실에서 XR로 원격 조종·감시한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
