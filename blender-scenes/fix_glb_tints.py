@@ -36,6 +36,9 @@ TINTS = {
     "demil": {
         "FloorConcrete": (0.55, 0.56, 0.58),
     },
+    "battery": {
+        "FloorConcrete": (0.55, 0.56, 0.58),
+    },
 }
 
 
