@@ -146,6 +146,19 @@ const MODELS = {
       <li><span class="swatch" style="background:#2e8c40"></span>A·B·C 등급 분류통 — 측정한 셀을 재사용 등급별로 나눈다</li>
       <li><span class="swatch" style="background:#5c6166"></span>격리 셀 벽·창 — 조종사는 셀 밖에서 열화상 화면을 보고 XR로 원격 조종한다</li></ul>`,
   },
+  hotcell: {
+    glb: 'models/hotcell.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [-0.6, 8.2, 15.5], target: [1.0, 1.25, -0.7], fov: 34,
+    // 앞쪽이 열린 단면 장면이라 방위각을 앞쪽 ±65°로 제한해 카메라가
+    // 벽 뒤로 돌아가지 않게 한다.
+    azimuthHalfRange: 1.13, maxDistance: 26,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#1565c0"></span>고정 양팔 매니퓰레이터 — 납 차폐 핫셀 안에서 바이알을 집어 선량계에 넣는다</li>
+      <li><span class="swatch" style="background:#e08a10"></span>방사성의약품 바이알 — F-18·Lu-177, 손으로 잡으면 손가락부터 피폭된다</li>
+      <li><span class="swatch" style="background:#5c6166"></span>납 차폐 셀·납유리 창 — 조종사는 셀 밖에서 마스터 팔을 잡고 원격 조작한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
