@@ -39,6 +39,9 @@ TINTS = {
     "battery": {
         "FloorConcrete": (0.55, 0.56, 0.58),
     },
+    "hotcell": {
+        "FloorConcrete": (0.62, 0.65, 0.66),
+    },
 }
 
 
