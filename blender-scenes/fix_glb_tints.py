@@ -42,6 +42,9 @@ TINTS = {
     "hotcell": {
         "FloorConcrete": (0.62, 0.65, 0.66),
     },
+    "taphole": {
+        "FloorConcrete": (0.42, 0.42, 0.44),
+    },
 }
 
 
