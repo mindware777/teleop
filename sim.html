@@ -159,6 +159,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#e08a10"></span>방사성의약품 바이알 — F-18·Lu-177, 손으로 잡으면 손가락부터 피폭된다</li>
       <li><span class="swatch" style="background:#5c6166"></span>납 차폐 셀·납유리 창 — 조종사는 셀 밖에서 마스터 팔을 잡고 원격 조작한다</li></ul>`,
   },
+  taphole: {
+    glb: 'models/taphole.glb',
+    env: 'models/env/industrial_workshop_foundry_1k.exr',
+    envIntensity: 0.45,
+    cam: [-1.4, 6.8, 17.5], target: [0.7, 1.35, -0.6], fov: 34,
+    azimuthHalfRange: 1.13, maxDistance: 28,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#d1610d"></span>고정 페데스탈 회전팔 — 머드건이 출선구에 눌러 붙고 개공기는 옆에 대기한다</li>
+      <li><span class="swatch" style="background:#ff6b0d"></span>1,500℃ 용선 — 출선구에서 탕도를 따라 토페도 래들로 흐른다</li>
+      <li><span class="swatch" style="background:#8c8f94"></span>조종 캐빈 — 방폭 창 너머 화면·조이스틱으로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
