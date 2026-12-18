@@ -45,6 +45,10 @@ TINTS = {
     "taphole": {
         "FloorConcrete": (0.42, 0.42, 0.44),
     },
+    "rockbreaker": {
+        "FloorConcrete": (0.40, 0.40, 0.42),
+        "RockWall": (0.30, 0.27, 0.24),
+    },
 }
 
 
