@@ -49,6 +49,9 @@ TINTS = {
         "FloorConcrete": (0.40, 0.40, 0.42),
         "RockWall": (0.30, 0.27, 0.24),
     },
+    "shotcrete": {
+        "FloorConcrete": (0.36, 0.35, 0.34),
+    },
 }
 
 
