@@ -181,6 +181,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#7a6a55"></span>걸린 대형 암석(브리징) — 떨어지거나 튀면 사람이 다치고, 분진에는 실리카가 섞인다</li>
       <li><span class="swatch" style="background:#8c8f94"></span>조종 캐빈 — 조종사는 파쇄실 밖에서 CCTV 화면과 조이스틱으로 원격 조종한다</li></ul>`,
   },
+  shotcrete: {
+    glb: 'models/shotcrete.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [-1.2, 7.2, 20.5], target: [0.0, 3.3, -0.8], fov: 34,
+    azimuthHalfRange: 1.13, maxDistance: 30,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#c22e14"></span>차량 고정 분사 붐팔 — 아직 지보가 안 된 막장 천장에 숏크리트를 뿌린다</li>
+      <li><span class="swatch" style="background:#7d7d78"></span>갓 뿌린 숏크리트 패치 — 굳기 전이라 리바운드와 분진이 튄다</li>
+      <li><span class="swatch" style="background:#d98c0d"></span>조종사 — 지보가 끝난 구간에 서서 무선 리모컨으로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
