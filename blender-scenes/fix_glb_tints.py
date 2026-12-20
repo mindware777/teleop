@@ -52,6 +52,9 @@ TINTS = {
     "shotcrete": {
         "FloorConcrete": (0.36, 0.35, 0.34),
     },
+    "tokamak": {
+        "FloorConcrete": (0.42, 0.44, 0.47),
+    },
 }
 
 
