@@ -192,6 +192,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#7d7d78"></span>갓 뿌린 숏크리트 패치 — 굳기 전이라 리바운드와 분진이 튄다</li>
       <li><span class="swatch" style="background:#d98c0d"></span>조종사 — 지보가 끝난 구간에 서서 무선 리모컨으로 원격 조종한다</li></ul>`,
   },
+  tokamak: {
+    glb: 'models/tokamak.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [0.3, 6.3, 15.6], target: [0.1, 2.85, -1.0], fov: 36,
+    azimuthHalfRange: 1.05, maxDistance: 28,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#f2a81d"></span>포트 고정 다관절 붐팔 — 캐스크에서 적도 포트로 들어가 용기 안을 따라 휜다</li>
+      <li><span class="swatch" style="background:#e0571a"></span>떼어내는 플라즈마 대면 타일 — 양팔 힘반향 매니퓰레이터가 붙잡고 있다</li>
+      <li><span class="swatch" style="background:#2b6cb0"></span>조종사 — 방사선 경계선 밖 콘솔에서 마스터 팔로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
