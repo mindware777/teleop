@@ -214,6 +214,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#d94f0d"></span>뜨거운 코팅 패치 — 브레이커 치즐이 물고 있고 덩어리가 아래로 떨어진다</li>
       <li><span class="swatch" style="background:#d8bf16"></span>조종사 — 용기 밖 플랫폼에서 휴대용 리모컨으로 원격 조종한다</li></ul>`,
   },
+  blastroom: {
+    glb: 'models/blastroom.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [0.6, 8.8, 22.5], target: [0.2, 3.5, -0.6], fov: 35,
+    azimuthHalfRange: 1.05, maxDistance: 32,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#0d3d85"></span>갠트리 고정 텔레스코픽 로봇팔 — 밀폐 블라스트룸 천장 브리지에 매달려 바지선 선체를 스틸그릿으로 벗긴다</li>
+      <li><span class="swatch" style="background:#d9c79e"></span>그릿 분사 스트림 — 튀어 오르는 연마재와 호흡성 분진, 90~115dB 소음이 방 안에 갇힌다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>별도 갠트리의 조종 캐빈 — 방진·방음·에어컨 캐빈에서 조이스틱으로 원격 조종한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
