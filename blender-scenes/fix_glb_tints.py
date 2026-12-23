@@ -62,6 +62,9 @@ TINTS = {
         "FloorConcrete": (0.38, 0.38, 0.40),
         "HullRust": (0.58, 0.44, 0.34),
     },
+    "decoking": {
+        "FloorConcrete": (0.42, 0.42, 0.43),
+    },
 }
 
 
