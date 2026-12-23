@@ -225,6 +225,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#d9c79e"></span>그릿 분사 스트림 — 튀어 오르는 연마재와 호흡성 분진, 90~115dB 소음이 방 안에 갇힌다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>별도 갠트리의 조종 캐빈 — 방진·방음·에어컨 캐빈에서 조이스틱으로 원격 조종한다</li></ul>`,
   },
+  decoking: {
+    glb: 'models/decoking.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.85,
+    cam: [1.4, 12.5, 32.0], target: [0.2, 7.0, -0.8], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 46,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#0d3d85"></span>고정 데릭 절단 암 — 드릴 스템 끝 AutoShift 툴이 고압수 제트로 고체 코크를 자른다</li>
+      <li><span class="swatch" style="background:#1a1714"></span>코크 베드·핫스팟 — 퀜칭이 덜 된 곳에 물이 닿으면 증기가 분출하고 H2S가 섞여 나온다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>지상 원격 쉘터 — 조종사는 진동·영상 화면을 보며 운전하고, 절단 데크 위에는 아무도 서지 않는다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
