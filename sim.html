@@ -236,6 +236,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#1a1714"></span>코크 베드·핫스팟 — 퀜칭이 덜 된 곳에 물이 닿으면 증기가 분출하고 H2S가 섞여 나온다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>지상 원격 쉘터 — 조종사는 진동·영상 화면을 보며 운전하고, 절단 데크 위에는 아무도 서지 않는다</li></ul>`,
   },
+  catalyst: {
+    glb: 'models/catalyst.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.85,
+    cam: [0.9, 10.9, 27.5], target: [0.0, 6.0, -0.2], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 42,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#d9610d"></span>아웃리거 고정 흡입 팔(CatSpider) — 600mm 맨웨이로 들어가 벽에 버티고 360° 돌며 폐촉매층을 빨아낸다</li>
+      <li><span class="swatch" style="background:#4d3d2b"></span>발화성 폐촉매층 — 공기와 닿으면 발화해 반응기 안은 질소로 채워져 있고, 산소가 거의 없어 사람이 숨 쉴 수 없다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>바리케이드 밖 조종 콘솔 — 조종사는 카메라 5대 영상을 보며 운전하고, 송기 헬멧은 선반에 그대로 놓여 있다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
