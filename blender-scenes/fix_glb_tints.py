@@ -65,6 +65,9 @@ TINTS = {
     "decoking": {
         "FloorConcrete": (0.42, 0.42, 0.43),
     },
+    "catalyst": {
+        "FloorConcrete": (0.42, 0.42, 0.43),
+    },
 }
 
 
