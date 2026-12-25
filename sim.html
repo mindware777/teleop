@@ -247,6 +247,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#4d3d2b"></span>발화성 폐촉매층 — 공기와 닿으면 발화해 반응기 안은 질소로 채워져 있고, 산소가 거의 없어 사람이 숨 쉴 수 없다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>바리케이드 밖 조종 콘솔 — 조종사는 카메라 5대 영상을 보며 운전하고, 송기 헬멧은 선반에 그대로 놓여 있다</li></ul>`,
   },
+  dross: {
+    glb: 'models/dross.glb',
+    env: 'models/env/industrial_workshop_foundry_1k.exr',
+    envIntensity: 0.55,
+    cam: [1.7, 8.8, 19.8], target: [-0.5, 2.7, -0.4], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 34,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#0a4d94"></span>고정 6축 로봇팔 — 460℃ 용융아연조 가장자리에서 레이크·스키머 툴로 산화물 드로스를 걷어 드로스 통에 버린다</li>
+      <li><span class="swatch" style="background:#f2731a"></span>용융아연 표면과 드로스 껍질 — 강판이 에어 나이프 사이로 솟아오르고, 비전 갠트리가 부유물 분포를 실시간으로 본다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>안전펜스 뒤 조종 콘솔 — 조종사는 탕면 화면을 보며 감독하고 예외 상황에만 원격 개입한다. 수동 스키머는 펜스에 걸린 채 쓰이지 않는다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
