@@ -68,6 +68,9 @@ TINTS = {
     "catalyst": {
         "FloorConcrete": (0.42, 0.42, 0.43),
     },
+    "dross": {
+        "FloorConcrete": (0.42, 0.42, 0.43),
+    },
 }
 
 
