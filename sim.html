@@ -258,6 +258,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#f2731a"></span>용융아연 표면과 드로스 껍질 — 강판이 에어 나이프 사이로 솟아오르고, 비전 갠트리가 부유물 분포를 실시간으로 본다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>안전펜스 뒤 조종 콘솔 — 조종사는 탕면 화면을 보며 감독하고 예외 상황에만 원격 개입한다. 수동 스키머는 펜스에 걸린 채 쓰이지 않는다</li></ul>`,
   },
+  hydrojet: {
+    glb: 'models/hydrojet.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.85,
+    cam: [2.4, 7.6, 18.6], target: [-0.7, 2.4, -0.6], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 34,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#cc5208"></span>튜브시트 고정 방사형 포지셔너 팔 + 호스 트랙터 — 랜스를 튜브 하나하나에 밀어 넣고, 센서 인덱싱으로 다음 튜브로 이동한다</li>
+      <li><span class="swatch" style="background:#4d2917"></span>아직 막힌 튜브와 역류하는 오염수 분무 — 펌프 압력은 최대 40,000psi로 피부 관통 압력의 60배가 넘는다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>바리케이드 뒤 조종 콘솔 — 조종사는 튜브 맵 화면을 보며 원격 운전하고, 수동 랜스는 바리케이드에 걸린 채 쓰이지 않는다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
