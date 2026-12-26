@@ -71,6 +71,9 @@ TINTS = {
     "dross": {
         "FloorConcrete": (0.42, 0.42, 0.43),
     },
+    "hydrojet": {
+        "FloorConcrete": (0.42, 0.42, 0.43),
+    },
 }
 
 
