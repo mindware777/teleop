@@ -74,6 +74,9 @@ TINTS = {
     "hydrojet": {
         "FloorConcrete": (0.42, 0.42, 0.43),
     },
+    "gunning": {
+        "FloorConcrete": (0.40, 0.40, 0.42),
+    },
 }
 
 
