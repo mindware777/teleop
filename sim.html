@@ -269,6 +269,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#4d2917"></span>아직 막힌 튜브와 역류하는 오염수 분무 — 펌프 압력은 최대 40,000psi로 피부 관통 압력의 60배가 넘는다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>바리케이드 뒤 조종 콘솔 — 조종사는 튜브 맵 화면을 보며 원격 운전하고, 수동 랜스는 바리케이드에 걸린 채 쓰이지 않는다</li></ul>`,
   },
+  gunning: {
+    glb: 'models/gunning.glb',
+    env: 'models/env/industrial_workshop_foundry_1k.exr',
+    envIntensity: 0.45,
+    cam: [1.7, 9.2, 21.5], target: [-0.5, 3.5, -0.9], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 36,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#d1570a"></span>고정 거닝 매니퓰레이터 팔 — 300° 회전 암이 전로 입구로 들어가 닳은 슬래그 라인에 내화물을 뿌리고, 레이저 헤드가 마모맵을 찍는다</li>
+      <li><span class="swatch" style="background:#e86a14"></span>뜨거운 전로 내부 — 1,300~1,700℃, 바닥에는 용강 힐이 남아 있고 입구에는 아무도 서지 않는다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>비산방지벽 밖 조종 콘솔 — 조종사는 마모맵 화면을 보며 무선으로 원격 운전하고, 수동 랜스는 바리케이드에 걸린 채 쓰이지 않는다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
