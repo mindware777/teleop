@@ -77,6 +77,9 @@ TINTS = {
     "gunning": {
         "FloorConcrete": (0.40, 0.40, 0.42),
     },
+    "smeltspout": {
+        "FloorConcrete": (0.42, 0.42, 0.44),
+    },
 }
 
 
