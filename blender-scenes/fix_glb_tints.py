@@ -80,6 +80,9 @@ TINTS = {
     "smeltspout": {
         "FloorConcrete": (0.42, 0.42, 0.44),
     },
+    "copper": {
+        "FloorConcrete": (0.42, 0.42, 0.44),
+    },
 }
 
 
