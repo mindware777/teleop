@@ -83,6 +83,9 @@ TINTS = {
     "copper": {
         "FloorConcrete": (0.42, 0.42, 0.44),
     },
+    "caster": {
+        "FloorConcrete": (0.42, 0.42, 0.44),
+    },
 }
 
 
