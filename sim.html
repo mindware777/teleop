@@ -313,6 +313,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#f97316"></span>약 1,550℃ 용강 래들과 턴디시 — 슈라우드가 틈 없이 붙어야 용강이 공기와 닿아 산화되지 않으며, 사람은 용강이 든 래들 아래에 서지 않는다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>펜스 밖 HMI 콘솔 — 조종사는 정렬 화면을 보며 시퀀스만 시작하고, 수동 슈라우드 매니퓰레이터는 펜스 밖에 세워진 채 쓰이지 않는다</li></ul>`,
   },
+  rigfloor: {
+    glb: 'models/rigfloor.glb',
+    env: 'models/env/kloofendal_overcast_1k.exr',
+    envIntensity: 0.85,
+    cam: [2.4, 10.8, 26.5], target: [-0.6, 4.5, -0.9], fov: 34,
+    azimuthHalfRange: 1.05, maxDistance: 42,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#c72b14"></span>고정 6축 로봇팔 3대 — L1은 약 900kg 파이프 스탠드를 받쳐 꽂고, L2는 머드 버킷·도포를, 몽키보드 위 U1은 랙킹보드 스탠드를 맡는다</li>
+      <li><span class="swatch" style="background:#9e1a14"></span>레드존 — 2021년 미국 본토 휴업재해의 약 64%가 캣워크·파이프랙·리그 플로어·데릭에서 났고, 연결할 때마다 사람이 들어가던 바닥이다</li>
+      <li><span class="swatch" style="background:#ccd1d6"></span>게이트 밖 드릴러 캐빈 — 드릴러는 화면으로 시퀀스를 감독하고 휴스턴 중앙운영팀과 움직임을 협의하며, 수동 통은 게이트 밖에 걸린 채 쓰이지 않는다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
