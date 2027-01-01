@@ -336,3 +336,180 @@ const MODELS = {
       <li><span class="swatch" style="background:#ccd1d6"></span>통제선 밖 조종 콘솔 — 조종사는 구멍 격자와 깊이 기록을 보며 구멍을 확정하고, 수동 디핑 테이프와 프라이머 상자는 옆에 놓인 채 쓰이지 않는다</li></ul>`,
   },
 };
+
+const params = new URLSearchParams(location.search);
+const id = params.get('id');
+const stage = document.getElementById('stage');
+const loadingEl = document.getElementById('loading');
+const titleEl = document.getElementById('title');
+const captionEl = document.getElementById('caption');
+const legendEl = document.getElementById('legend');
+const errorEl = document.getElementById('error');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(stage.clientWidth, 480);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14171d);
+let camera = new THREE.PerspectiveCamera(40, stage.clientWidth / 480, 0.1, 200);
+let controls = null;
+let autoRotate = true;
+let azimuthLimits = null; // { min, max } — 방위각 제한이 있는 장면만 사용
+const clock = new THREE.Clock();
+
+function initControls(cam, target, fov, cfg) {
+  cam.fov = fov;
+  cam.aspect = stage.clientWidth / 480;
+  cam.updateProjectionMatrix();
+  const targetVec = new THREE.Vector3(target[0], target[1], target[2]);
+  // 장면 크기에 맞게 카메라 거리 조정 (원전: 홀이 작아 궤도가 벽을 뚫음)
+  if (cfg.camDistance) {
+    const off = cam.position.clone().sub(targetVec);
+    off.setLength(cfg.camDistance);
+    cam.position.copy(targetVec).add(off);
+  }
+  controls = new OrbitControls(cam, renderer.domElement);
+  controls.target.copy(targetVec);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 4;
+  controls.maxDistance = cfg.maxDistance || 30;
+  // 페이지 스크롤이 뷰어 줌으로 들어가는 걸 막고(휠 줌 끄기),
+  // 카메라가 수평선 아래로 내려가 바닥만 비추는 것도 막는다.
+  controls.enableZoom = false;
+  controls.enablePan = false;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
+  controls.autoRotate = autoRotate;
+  controls.autoRotateSpeed = 1.0;
+  if (cfg.azimuthHalfRange) {
+    const off = cam.position.clone().sub(controls.target);
+    const theta0 = Math.atan2(off.x, off.z);
+    controls.minAzimuthAngle = theta0 - cfg.azimuthHalfRange;
+    controls.maxAzimuthAngle = theta0 + cfg.azimuthHalfRange;
+    azimuthLimits = { min: controls.minAzimuthAngle, max: controls.maxAzimuthAngle };
+  } else {
+    azimuthLimits = null;
+  }
+  controls.update();
+}
+
+// 버튼 줌: 카메라를 타깃 방향으로만 이동 (min~maxDistance 범위)
+function zoomBy(factor) {
+  if (!controls) return;
+  const off = camera.position.clone().sub(controls.target);
+  off.setLength(THREE.MathUtils.clamp(off.length() * factor, controls.minDistance, controls.maxDistance));
+  camera.position.copy(controls.target).add(off);
+  controls.update();
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+  clock.getDelta();
+  if (controls) {
+    // 방위각 제한이 있으면 자동 회전을 왕복시킨다 (끝에서 방향 전환)
+    if (azimuthLimits && autoRotate) {
+      const off = camera.position.clone().sub(controls.target);
+      const theta = Math.atan2(off.x, off.z);
+      if (theta >= azimuthLimits.max - 0.02 && controls.autoRotateSpeed > 0) controls.autoRotateSpeed = -1.0;
+      if (theta <= azimuthLimits.min + 0.02 && controls.autoRotateSpeed < 0) controls.autoRotateSpeed = 1.0;
+    }
+    controls.update();
+  }
+  renderer.render(scene, camera);
+}
+loop();
+
+document.getElementById('playBtn').addEventListener('click', (e) => {
+  autoRotate = !autoRotate;
+  if (controls) controls.autoRotate = autoRotate;
+  e.target.textContent = autoRotate ? '일시정지' : '재생';
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (controls) { controls.reset(); }
+});
+document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(0.8));
+document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(1.25));
+
+window.addEventListener('resize', () => {
+  renderer.setSize(stage.clientWidth, 480);
+  camera.aspect = stage.clientWidth / 480;
+  camera.updateProjectionMatrix();
+});
+
+fetch('ideas.json')
+  .then(r => r.json())
+  .then(async (data) => {
+    const idea = data.ideas.find(i => i.id === id);
+    if (!idea) { errorEl.textContent = '아이디어를 찾을 수 없어요.'; loadingEl.remove(); return; }
+    titleEl.textContent = idea.place;
+    captionEl.textContent = (idea.sim && idea.sim.caption) || '';
+    const renderImg = document.getElementById('renderImg');
+    if (idea.render) { renderImg.src = idea.render; renderImg.style.display = 'block'; }
+    const type = idea.sim ? idea.sim.type : 'foundry';
+    const cfg = MODELS[type];
+    if (!cfg) {
+      errorEl.textContent = '이 아이디어의 3D 모델은 아직 없어요. 위 렌더 이미지를 봐주세요.';
+      loadingEl.remove();
+      return;
+    }
+    legendEl.innerHTML = cfg.legend;
+    try {
+      // 같은 HDRI로 조명 (블렌더 렌더와 같은 환경광)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envTex = await new EXRLoader().loadAsync(cfg.env);
+      scene.environment = pmrem.fromEquirectangular(envTex).texture;
+      envTex.dispose();
+      pmrem.dispose();
+
+      const gltf = await new GLTFLoader().loadAsync(cfg.glb);
+      scene.add(gltf.scene);
+      // 블렌더 HDRI 강도와 맞추기
+      gltf.scene.traverse((o) => {
+        if (o.isMesh && o.material) {
+          // 텍스처 비등방성: 낮은 각도로 보는 바닥이 흐릿하게 번지는 걸 줄인다
+          const maxAniso = renderer.capabilities.getMaxAnisotropy();
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach((m) => {
+            ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'].forEach((k) => {
+              if (m[k]) m[k].anisotropy = maxAniso;
+            });
+          });
+        }
+        if (o.isMesh && o.material && 'envMapIntensity' in o.material) {
+          o.material.envMapIntensity = cfg.envIntensity;
+        }
+        // 블렌더에서 내보낸 조명 강도는 Cycles 단위라 three.js에서는 수천 배로
+        // 과하게 들어간다 (태양 1502, 포인트등 2만). 상식적인 범위로 줄인다.
+        if (o.isLight) {
+          if (o.isDirectionalLight) o.intensity *= 0.002;
+          else if (o.isPointLight) o.intensity *= 0.005;
+        }
+      });
+      // 내보낸 블렌더 카메라가 있으면 그대로 쓰고, 없으면 설정값으로
+      let camObj = null;
+      gltf.scene.traverse((o) => { if (o.isCamera && !camObj) camObj = o; });
+      if (camObj) {
+        camera = camObj;
+        initControls(camera, cfg.target, camera.fov, cfg);
+      } else {
+        camera.position.set(cfg.cam[0], cfg.cam[1], cfg.cam[2]);
+        initControls(camera, cfg.target, cfg.fov, cfg);
+      }
+      loadingEl.remove();
+    } catch (err) {
+      console.error(err);
+      errorEl.textContent = '3D 모델을 불러오지 못했어요. 위 렌더 이미지를 봐주세요.';
+      loadingEl.remove();
+    }
+  })
+  .catch(() => {
+    errorEl.textContent = '아이디어를 불러오지 못했어요.';
+    loadingEl.remove();
+  });
+</script>
+</body>
+</html>
