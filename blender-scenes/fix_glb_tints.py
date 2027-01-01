@@ -86,6 +86,10 @@ TINTS = {
     "caster": {
         "FloorConcrete": (0.42, 0.42, 0.44),
     },
+    "blastbench": {
+        "BenchGround": (0.68, 0.57, 0.44),
+        "BenchFloorTex": (0.80, 0.70, 0.57),
+    },
     "rigfloor": {
         "GroundDry": (0.74, 0.63, 0.48),
         "FloorPlate": (0.46, 0.48, 0.51),
