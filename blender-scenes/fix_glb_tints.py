@@ -94,6 +94,9 @@ TINTS = {
         "GroundDry": (0.74, 0.63, 0.48),
         "FloorPlate": (0.46, 0.48, 0.51),
     },
+    "telemach": {
+        "FloorConcrete": (0.42, 0.43, 0.45),
+    },
 }
 
 
