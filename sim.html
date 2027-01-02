@@ -335,6 +335,17 @@ const MODELS = {
       <li><span class="swatch" style="background:#c81a12"></span>발파 벤치 — 프라이머가 꽂힌 구멍과 암벽 아래 벤치 위는 비석·불발·낙석 구역이라, 25kg 화약 상자를 나르던 사람이 서지 않는다</li>
       <li><span class="swatch" style="background:#ccd1d6"></span>통제선 밖 조종 콘솔 — 조종사는 구멍 격자와 깊이 기록을 보며 구멍을 확정하고, 수동 디핑 테이프와 프라이머 상자는 옆에 놓인 채 쓰이지 않는다</li></ul>`,
   },
+  telemach: {
+    glb: 'models/telemach.glb',
+    env: 'models/env/empty_warehouse_01_1k.exr',
+    envIntensity: 0.5,
+    cam: [4.6, 7.2, 17.8], target: [-0.3, 3.0, -1.5], fov: 33,
+    azimuthHalfRange: 1.05, maxDistance: 42,
+    legend: `<h3>장면 요소</h3><ul>
+      <li><span class="swatch" style="background:#e69e0f"></span>커터헤드 뒤 고정 로봇팔 TELEMACH — 액세스 해치를 통해 220kg 일체형 디스크 커터를 빈 소켓에 맞추며, 스테레오 카메라와 힘 센서로 안착을 확인한다</li>
+      <li><span class="swatch" style="background:#b84d14"></span>고압 굴착 챔버와 커터헤드 — 최대 5.8bar 압력에서 사람이 들어가면 감압병 위험과 긴 감압 시간이 따르므로, 맨록 문은 닫힌 채 있고 수동 체인호이스트는 쓰이지 않는다</li>
+      <li><span class="swatch" style="background:#33576e"></span>압력 격벽 밖 조종 콘솔 — 조종사는 빨간 압력 경계선 밖 대기압 구역에서 커터 지도와 압력 화면을 보며 운전한다</li></ul>`,
+  },
 };
 
 const params = new URLSearchParams(location.search);
